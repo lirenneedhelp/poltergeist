@@ -264,6 +264,86 @@ describe('Playground page and controls', () => {
     expect(rec.starts).toHaveLength(0);
   });
 
+  /** Move the slider the way a user does: input, then change. */
+  const slide = (value) => {
+    $('#speed').value = String(value);
+    $('#speed').dispatchEvent(new window.Event('input'));
+    $('#speed').dispatchEvent(new window.Event('change'));
+  };
+
+  it('moving the slider after Stop only updates the speed and starts no haunt', () => {
+    boot();
+    $('#rules').value = HAND_TEXT;
+    $('#apply').click();
+    expect(document.querySelector('[data-poltergeist="fog"]')).not.toBeNull();
+    $('#stop').click();
+    expect(rec.starts[0].stopped).toBe(1);
+    expect(pg.state().ghost).toBeNull();
+
+    for (const speed of [60, 600, 3600]) {
+      slide(speed);
+      expect($('#speed-value').textContent).toBe(`${speed}×`);
+      expect(pg.state().speed).toBe(speed);
+    }
+    vi.advanceTimersByTime(5_000);
+    expect(rec.starts).toHaveLength(1);
+    expect(pg.state().ghost).toBeNull();
+    expect(hauntNodes()).toHaveLength(0);
+  });
+
+  it('moving the slider while a haunt is running restarts it at the new speed', () => {
+    boot();
+    $('#rules').value = HAND_TEXT;
+    $('#apply').click();
+    slide(600);
+    expect(rec.starts).toHaveLength(2);
+    expect(rec.starts[0].stopped).toBe(1);
+    expect(rec.starts[1].rules).toEqual(expectedScaled(HAND_DOC, 600));
+    expect(pg.state().ghost).toBe(rec.starts[1].ghost);
+    expect($('#speed-value').textContent).toBe('600×');
+  });
+
+  it('Apply after Stop uses the slider speed set while stopped', () => {
+    boot();
+    $('#rules').value = HAND_TEXT;
+    $('#apply').click();
+    $('#stop').click();
+    slide(3600);
+    expect(rec.starts).toHaveLength(1);
+
+    $('#apply').click();
+    expect(rec.starts).toHaveLength(2);
+    expect(rec.starts[1].rules).toEqual(expectedScaled(HAND_DOC, 3600));
+    expect(pg.state().ghost).toBe(rec.starts[1].ghost);
+  });
+
+  it('a preset after Stop uses the slider speed set while stopped', async () => {
+    boot();
+    $('#rules').value = HAND_TEXT;
+    $('#apply').click();
+    $('#stop').click();
+    slide(60);
+    expect(await pg.loadPreset('doomscroll')).toBe(true);
+    expect(rec.starts).toHaveLength(2);
+    expect(rec.starts[1].rules).toEqual(expectedScaled(JSON.parse(PRESET_TEXT['./presets/doomscroll.json']), 60));
+  });
+
+  it('moving the slider after a start error starts no haunt', () => {
+    boot();
+    const realStart = rec.api.startPoltergeist;
+    rec.api.startPoltergeist = () => { throw new Error('boom'); };
+    $('#rules').value = HAND_TEXT;
+    $('#apply').click();
+    expect(errorLines()).toEqual(['Could not start the haunt: boom']);
+    expect(pg.state().ghost).toBeNull();
+
+    rec.api.startPoltergeist = realStart;
+    slide(600);
+    expect($('#speed-value').textContent).toBe('600×');
+    expect(rec.starts).toHaveLength(0);
+    expect(pg.state().ghost).toBeNull();
+  });
+
   it('the Doomscroll preset button loads the preset into the editor and applies it', async () => {
     boot();
     $('#preset-doomscroll').click();

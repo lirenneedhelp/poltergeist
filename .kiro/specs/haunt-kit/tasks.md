@@ -298,6 +298,25 @@ Graveyard is touched in two places only: the two `web_accessible_resources` stri
     - Run `npm test` and `npx playwright test --project=doomscroll-extension finale.pw.js`; both pass. Ensure all tests pass, ask the user if questions arise.
     - _Requirements: 5.12, 5.13, 10.10, 16.1_
 
+- [x] 14. Playground speed slider after Stop (bug found in real Chrome)
+  - [x] 14.1 Restart on a speed change only while a haunt is running
+    - In `demo-site/playground-core.js` `setSpeed` restarts from `lastAccepted` only when `state.ghost` is not null; otherwise it updates `speed`, `#speed` and `#speed-value` and starts nothing. Stop and a `startPoltergeist` throw both leave `ghost` null, so neither can be undone by the slider
+    - `demo-site/playground.js` stays boot only
+    - _Requirements: 14.7_
+
+  - [x] 14.2 Add the slider examples to `test/playground.test.js`
+    - Slider `change` after Stop starts no haunt, leaves no `[data-poltergeist]` element and shows the new speed text
+    - Slider `change` while a haunt is running stops it and starts `scaleRules(lastAccepted, speed)` at the new speed
+    - Apply after Stop and a slider change starts at the slider's current speed
+    - Slider `change` after a `startPoltergeist` throw starts nothing
+    - Existing assertions are not edited
+    - _Requirements: 14.7_
+
+  - [x] 14.3 Extend `test/browser/playground.pw.js` and run both suites
+    - After the fog appears, click Stop, set the slider to 3600, check `3600×`, and check that no `[data-poltergeist]` element appears within 1 s
+    - Run `npm test` and `npx playwright test --project=playground`; both pass
+    - _Requirements: 14.7, 14.11_
+
 ## Notes
 
 - No property-based tests: every test is example-based and lives inside the implementation task it verifies. Invariant numbers refer to the design's Correctness Properties, which this spec checks with fixed example lists.
@@ -335,7 +354,9 @@ Graveyard is touched in two places only: the two `web_accessible_resources` stri
     { "id": 20, "tasks": ["9.2", "10.2"] },
     { "id": 21, "tasks": ["9.3", "10.3"] },
     { "id": 22, "tasks": ["10.6", "11.1"] },
-    { "id": 23, "tasks": ["10.4", "10.5", "11.2"] }
+    { "id": 23, "tasks": ["10.4", "10.5", "11.2"] },
+    { "id": 24, "tasks": ["14.1"] },
+    { "id": 25, "tasks": ["14.2", "14.3"] }
   ]
 }
 ```

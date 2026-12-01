@@ -44,6 +44,15 @@ test('serves the Playground offline and haunts the feed with the Doomscroll pres
   await page.locator('#preset-doomscroll').click();
   await expect(page.locator('[data-poltergeist="fog"]')).toBeAttached({ timeout: 10_000 });
 
+  // Requirement 14.7: after Stop, the slider only changes the speed. At 3600× the fog
+  // threshold is about 0.03 s, so a restarted haunt would show within the 1 s wait.
+  await page.locator('#stop').click();
+  await expect(page.locator('[data-poltergeist]')).toHaveCount(0);
+  await speed.fill('3600');
+  await expect(page.locator('#speed-value')).toHaveText('3600×');
+  await page.waitForTimeout(1_000);
+  await expect(page.locator('[data-poltergeist]')).toHaveCount(0);
+
   // Requirement 14.11: no page errors and nothing fetched from another origin.
   expect(pageErrors).toEqual([]);
   expect(otherOrigin).toEqual([]);

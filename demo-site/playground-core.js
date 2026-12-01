@@ -192,13 +192,17 @@ export function createPlayground({ document, window, api, fetch, presets = DEFAU
     return start(state.lastAccepted);
   }
 
-  /** Set the speed (integer 1..3600) and restart from the last accepted rules. */
+  /**
+   * Set the speed (integer 1..3600). A running haunt restarts at the new speed from the
+   * last accepted rules. With no haunt running (never started, stopped, or failed to
+   * start) only the speed and its label change; the next preset or Apply uses it.
+   */
   function setSpeed(n) {
     const s = clampSpeed(n);
     state.speed = s;
     els.speed.value = String(s);
     showSpeed(s);
-    if (state.lastAccepted) return start(state.lastAccepted);
+    if (state.ghost && state.lastAccepted) return start(state.lastAccepted);
     return true;
   }
 
