@@ -33,10 +33,14 @@ function rotText(text, serial, fraction, glyphs) {
   return out;
 }
 
+// Pages and apps mark their own UI with this attribute; rot never touches text inside it.
+const IGNORE_SELECTOR = '[data-poltergeist-ignore]';
+
 // Same skip rules for explicit and observer-driven passes.
 function acceptText(node) {
   const parent = node.parentElement;
   if (!parent || SKIP.has(parent.tagName) || parent.isContentEditable) return REJECT;
+  if (typeof parent.closest === 'function' && parent.closest(IGNORE_SELECTOR)) return REJECT;
   return node.data.trim() ? ACCEPT : SKIP_NODE;
 }
 

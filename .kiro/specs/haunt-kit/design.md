@@ -37,6 +37,7 @@ Requirement 16 (compatibility) is handled in every part and summarised in "Compa
 8. **Reduced motion turns the fade-out into an instant opacity drop.** The Ritual_Contract forbids CSS transitions while Reduced_Motion is true, and Requirement 9.3 requires the host to stay until `durationMs`. Under Reduced_Motion, `undo` with a positive duration sets opacity 0 before it returns with no transition, stops input at once and removes the host after `durationMs` with the one-shot teardown timer.
 9. **README uses `--` for scaffolder flags.** Without `--`, npm would swallow `--hosts`. The README shows `npm run new-haunt <name> -- --hosts <pattern,...>`, the command in Requirement 15.1(a).
 10. **The Playground controls sit in the top layer.** The speed slider goes up to 3600×, the same scale as Tab Graveyard's `DEMO_TIME_SCALE`. At 600× the Doomscroll preset's Block overlay blocks pointers within 2.4 seconds and covers the whole page; at 3600× it does so within 0.4 seconds. The control panel is a `popover="manual"` element shown at load, which the browser draws above every `z-index`, so Apply, Stop and the presets always stay usable.
+11. **Pages mark their own UI with `data-poltergeist-ignore` (bug found in real Chrome).** Rot rewrote the Playground panel's text, so the buttons, notes, Stop haunt and the speed value became unreadable. A site-specific selector would break the "whole page, never site DOM" rule, so the fix is a generic opt-out attribute: Rot's single filter `acceptText` rejects a text node when `parent.closest('[data-poltergeist-ignore]')` matches. Both the explicit full-body pass and the observer pass go through `acceptText`, so one check covers both, including text the page adds or rewrites later inside the marked element. Rejected nodes are never put in `handle.nodes`, so `undo` neither touches them nor misses anything Rot did change. The Playground marks `aside#panel`. This is the only change to `rot.js` (Requirements 14.13, 16.3).
 
 The open points from earlier drafts (the Effect_Hook file path, the README scaffolder command and repeated undo while fading) were resolved in the requirements (Requirements 2.3, 15.1(a) and 9.4 to 9.6).
 
@@ -735,7 +736,7 @@ demo-site/
 
 - `header`: title "Haunt Playground" and a one-line introduction.
 - `main#feed`: an empty container. `renderFeed` adds 24 `article` posts (title and body from a fixed word list, `min-height` 160 px), so the page is taller than the window (Requirement 14.3).
-- `aside#panel[popover="manual"]` (decision 10), shown with `showPopover?.()` at boot and fixed to the right side. It contains:
+- `aside#panel[popover="manual"][data-poltergeist-ignore]` (decisions 10 and 11), shown with `showPopover?.()` at boot and fixed to the right side. The attribute keeps Rot off every text node in the panel (Requirement 14.13). It contains:
   - buttons `#preset-doomscroll` ("Doomscroll") and `#preset-graveyard` ("Tab Graveyard"), and the note `p.note` with the exact text "The Tab Graveyard preset decays only while this tab is hidden. Switch to another tab, then come back. At 3600× the tombstone appears after about 24 seconds away." (Requirement 14.8). The Graveyard Preset's tombstone threshold is 86400 s of `timeAway`, and 86400 / 3600 = 24 s;
   - `label[for=speed]`, `input#speed[type=range][min=1][max=3600][step=1][value=1]` and `output#speed-value` showing `1×` (Requirement 14.7);
   - `label[for=rules]`, `textarea#rules`, buttons `#apply` ("Apply") and `#stop` ("Stop haunt"), and `ul#errors[aria-live=polite]`;
@@ -782,6 +783,8 @@ New project in `playwright.config.js`: `{ name: 'playground', testDir: 'test/bro
 5. Clicks `#preset-doomscroll` and expects `[data-poltergeist="fog"]` to be attached within 10 s. The fog threshold at 600× is 0.2 s.
 6. Asserts no page errors and no other-origin requests.
 
+A second test, "rot leaves the control panel text unchanged" (Requirement 14.13), checks that `#panel` has `data-poltergeist-ignore`, records every non-blank panel text node outside `textarea#rules` at 600×, applies one Rot rule (`threshold` 1, `rampTo` 2, `{ maxFraction: 1, glyphs: '#' }`) through the editor and Apply, waits until the first post title is all `#`, waits 600 ms for the 250 ms observer pass, and expects the same panel texts. It then sets the speed to 3600 while Rot runs and expects `#speed-value` to read `3600×` and every other panel text unchanged, and after Stop expects the feed restored and the panel unchanged.
+
 ### 6. README
 
 Part 6 adds two sections to `README.md`, after the effect list from part 1:
@@ -791,7 +794,7 @@ Part 6 adds two sections to `README.md`, after the effect list from part 1:
 
 ### 7. Compatibility and edited tests
 
-Files that must stay byte-identical (Requirements 16.3, 16.4): `skeleton/engine.js`, `skeleton/match.js`, `skeleton/effects/{fog,flicker,rot,block,tombstone}.js` in the Skeleton and in every Generated_Skeleton (the copies follow from the drift check), and Graveyard's `rules.json`, `background.js`, `content.js`, `popup.html`, `popup.js`, `popup.css` and existing browser tests. The final task checks them with `git diff --exit-code <base> -- <files>`, where `<base>` is the commit before the first Haunt Kit change (after graveyard-groups lands).
+Files that must stay byte-identical (Requirements 16.3, 16.4): `skeleton/engine.js`, `skeleton/match.js`, `skeleton/effects/{fog,flicker,block,tombstone}.js` in the Skeleton and in every Generated_Skeleton (the copies follow from the drift check), and Graveyard's `rules.json`, `background.js`, `content.js`, `popup.html`, `popup.js`, `popup.css` and existing browser tests. The final task checks them with `git diff --exit-code <base> -- <files>`, where `<base>` is the commit before the first Haunt Kit change (after graveyard-groups lands). `skeleton/effects/rot.js` is the one exception: its diff against `<base>` is exactly the `IGNORE_SELECTOR` constant and the `closest` check in `acceptText` (decision 11, task 15). The Rot ignore fix edits no existing assertion; it only adds tests to `skeleton/test/rot.test.js` and `test/browser/playground.pw.js`.
 
 Existing test assertions that change. Each one pins a list from Introduction decision 3, and nothing else in these files changes (Requirement 16.2):
 
@@ -1071,7 +1074,8 @@ The meter names in the steering doc's "Meter rules" equal the schema's meter enu
 | `test/packaging.test.js` | Vitest (node), temp repos | 10.9, 11.1 to 11.4, 11.6, 14.2; schema documentation (11.3); Properties 17, 18 (Doomscroll and Graveyard parts) |
 | `test/scaffolder.test.js` | Vitest (node), temp repos, `spawnSync`, about 120 s timeout | 12.1 to 12.14, 13.1 to 13.8; jsdom run of the generated `popup.js` with a `chrome` mock (12.9); VM run of the generated `content.js` (12.7, 12.14); Properties 18 (Generic part), 19 |
 | `test/playground.test.js` | Vitest (jsdom) | 14.1, 14.3 to 14.10, 14.12 (`createPlayground` with a recording API and a fake `fetch`; scans of `demo-site/` HTML and JS outside `skeleton/`); Property 20 |
-| `test/browser/playground.pw.js` | Playwright (playground project) | 14.3 (height), 14.7 (`max` 3600), 14.11 |
+| `test/browser/playground.pw.js` | Playwright (playground project) | 14.3 (height), 14.7 (`max` 3600), 14.11, 14.13 (panel text unchanged while Rot runs) |
+| `skeleton/test/rot.test.js` | Vitest (jsdom), extended | 14.13: ignored text untouched and untracked in the explicit pass and in observer passes (added panel, added child, rewritten text), and everything Rot changed restored on `undo` |
 | `test/docs.test.js` | Vitest (node) | 15.1 to 15.5; Property 21 (README part) |
 
 The Generated_App's own starter tests (`test/package.test.js`, `test/background.test.js`) are written by the Scaffolder. They run inside `test/scaffolder.test.js` against the temporary copy, and in the real repository only for apps that are actually generated there.
@@ -1084,7 +1088,7 @@ The rules-hook, packaging and scaffolder tests copy only what they need into `os
 
 - `npm test`: `pretest` runs `check:skeletons` (every registry app's drift check and validator, plus the Playground copies), then `test` runs `check:doomscroll` and `vitest --run`.
 - `npm run test:browser`: all Playwright projects (skeleton-effects, doomscroll-extension, graveyard-extension, playground). Users run it in their own terminal; it is not a watch command.
-- Final task: both commands exit 0, with no test skipped or deleted (16.1). `git diff --exit-code <base> -- skeleton/engine.js skeleton/match.js skeleton/effects/{fog,flicker,rot,block,tombstone}.js` passes, and the matching Generated_Skeleton files follow from the drift check (16.3). `git diff --exit-code <base> --` on Graveyard's `rules.json`, `background.js`, `content.js`, popup files and `test/browser/` passes, and the manifest diff is limited to the two resource strings (16.4). The edited assertions in tests that existed before Haunt Kit are exactly the six rows of the first table in section 7, and the playtest amendment edits only the three files of the second table (16.2).
+- Final task: both commands exit 0, with no test skipped or deleted (16.1). `git diff --exit-code <base> -- skeleton/engine.js skeleton/match.js skeleton/effects/{fog,flicker,block,tombstone}.js` passes, `git diff <base> -- skeleton/effects/rot.js` shows only the ignore check of decision 11, and the matching Generated_Skeleton files follow from the drift check (16.3). `git diff --exit-code <base> --` on Graveyard's `rules.json`, `background.js`, `content.js`, popup files and `test/browser/` passes, and the manifest diff is limited to the two resource strings (16.4). The edited assertions in tests that existed before Haunt Kit are exactly the six rows of the first table in section 7, and the playtest amendment edits only the three files of the second table (16.2).
 
 ### Manual checks
 

@@ -15,6 +15,8 @@ The shared code lives in `skeleton/`. Each app (`app1-doomscroll/`, `app2-tab-gr
 - `tombstone`: A full-page tombstone naming the page and how long it was left, with one action button; blocks interaction once intensity reaches blockAt.
 - `ritual`: A full-page candle puzzle: draw one path through every square, passing the numbered candles in order. Finishing it reports the "exorcised" action; blocks interaction once intensity reaches blockAt.
 
+Mark your own UI with `data-poltergeist-ignore`. `rot` leaves all text inside an element with that attribute untouched, including text added or changed later. The Playground's control panel uses it so its buttons, notes and speed value stay readable.
+
 ## Build your own haunt in 10 minutes
 
 1. Create a new app with the scaffolder. Put `--` before `--hosts` so that npm passes the flag to the scaffolder instead of reading it itself.

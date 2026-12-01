@@ -268,7 +268,7 @@ Graveyard is touched in two places only: the two `web_accessible_resources` stri
 
 - [x] 12. Final checkpoint - Ensure all tests pass
   - Run `npm test` and `npm run test:browser`; both exit 0 with no existing test skipped or deleted
-  - Run `git diff --exit-code <base> --` on `skeleton/engine.js`, `skeleton/match.js` and `skeleton/effects/{fog,flicker,rot,block,tombstone}.js`, and on Graveyard's `rules.json`, `background.js`, `content.js`, popup files and `test/browser/`; confirm Graveyard's manifest diff is only the two resource strings and the edited assertions are exactly the six named in design section 7
+  - Run `git diff --exit-code <base> --` on `skeleton/engine.js`, `skeleton/match.js` and `skeleton/effects/{fog,flicker,block,tombstone}.js` (`rot.js` changes only by the ignore check of task 15), and on Graveyard's `rules.json`, `background.js`, `content.js`, popup files and `test/browser/`; confirm Graveyard's manifest diff is only the two resource strings and the edited assertions are exactly the six named in design section 7
   - Ensure all tests pass, ask the user if questions arise.
   - _Requirements: 16.1, 16.2, 16.3, 16.4, 16.5_
 
@@ -317,6 +317,23 @@ Graveyard is touched in two places only: the two `web_accessible_resources` stri
     - Run `npm test` and `npx playwright test --project=playground`; both pass
     - _Requirements: 14.7, 14.11_
 
+- [x] 15. Rot ignores `data-poltergeist-ignore` (bug found in real Chrome)
+  - [x] 15.1 Skip ignored text in `skeleton/effects/rot.js` and mark the Playground panel
+    - Add `IGNORE_SELECTOR = '[data-poltergeist-ignore]'` and make `acceptText` return `REJECT` when `parent.closest(IGNORE_SELECTOR)` matches; the explicit full-body pass and the observer pass both use `acceptText`, so nothing else in `rot.js` changes
+    - Add `data-poltergeist-ignore` to `aside#panel` in `demo-site/index.html`
+    - _Requirements: 14.13, 16.3_
+
+  - [x] 15.2 Document the attribute
+    - Add Effect contract item (k) to `.kiro/steering/haunt-authoring.md`: an effect that changes page text leaves text inside `data-poltergeist-ignore` untouched; mark your own UI with `data-poltergeist-ignore`
+    - Add a note under the README `## Effects` list ("Mark your own UI with `data-poltergeist-ignore`"), outside the effect list lines so the list still equals the registry
+    - _Requirements: 1.2, 14.13, 15.5_
+
+  - [x] 15.3 Add the tests, rebuild and run both suites
+    - `skeleton/test/rot.test.js`: ignored text is untouched and untracked in the explicit pass, stays untouched on a later apply, and the rest is restored on `undo`; observer passes skip an added ignored panel, a child added to it and a rewritten text node inside it, while a normal appended paragraph still rots and is restored
+    - `test/browser/playground.pw.js`: new test "rot leaves the control panel text unchanged" per design section 5.5; existing assertions are not edited
+    - Run `npm run build:skeletons`, then `npm test` and `npx playwright test --project=playground`; both pass
+    - _Requirements: 14.13, 16.1, 16.5_
+
 ## Notes
 
 - No property-based tests: every test is example-based and lives inside the implementation task it verifies. Invariant numbers refer to the design's Correctness Properties, which this spec checks with fixed example lists.
@@ -356,7 +373,9 @@ Graveyard is touched in two places only: the two `web_accessible_resources` stri
     { "id": 22, "tasks": ["10.6", "11.1"] },
     { "id": 23, "tasks": ["10.4", "10.5", "11.2"] },
     { "id": 24, "tasks": ["14.1"] },
-    { "id": 25, "tasks": ["14.2", "14.3"] }
+    { "id": 25, "tasks": ["14.2", "14.3"] },
+    { "id": 26, "tasks": ["15.1", "15.2"] },
+    { "id": 27, "tasks": ["15.3"] }
   ]
 }
 ```

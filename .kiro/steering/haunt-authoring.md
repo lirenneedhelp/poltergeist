@@ -19,6 +19,7 @@ Rules for writing effects, rituals and rules files in the Poltergeist skeleton.
 - Every param has a default, and a param of the wrong type or outside the range documented in `skeleton/rule-schema.json` (see `definitions.params-<name>`) uses the default.
 - All text is set with `textContent`, never with `innerHTML` or any other HTML parsing.
 - The effect loads no resource (no network request, image, font, script or stylesheet URL).
+- An effect that changes page text leaves every text node inside an element with the `data-poltergeist-ignore` attribute untouched (checked with `closest('[data-poltergeist-ignore]')`), in its first pass and in every later pass. Mark your own UI with `data-poltergeist-ignore`.
 
 ## Meter rules
 

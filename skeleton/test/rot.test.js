@@ -369,6 +369,57 @@ describe('undo restores and cancels observer work', () => {
   });
 });
 
+describe('data-poltergeist-ignore', () => {
+  beforeEach(() => { vi.useFakeTimers(); });
+  afterEach(() => { vi.restoreAllMocks(); vi.useRealTimers(); });
+
+  const PANEL_HTML =
+    '<aside id="ui" data-poltergeist-ignore><h2 id="ui-h">Presets</h2>'
+    + '<div><button id="ui-btn">Stop haunt</button><output id="ui-out">600×</output></div></aside>';
+
+  it('leaves text inside an ignored element untouched in the explicit pass and restores the rest on undo', () => {
+    document.body.insertAdjacentHTML('beforeend', PANEL_HTML);
+    const h = rot.apply(env(), GLYPH, 1);
+    expect(textOf('a').data).toBe(rotted('alpha beta'));
+    expect(textOf('ui-h').data).toBe('Presets');
+    expect(textOf('ui-btn').data).toBe('Stop haunt');
+    expect(textOf('ui-out').data).toBe('600×');
+    for (const id of ['ui-h', 'ui-btn', 'ui-out']) expect(h.nodes.has(textOf(id))).toBe(false);
+    rot.apply(env(), GLYPH, 1, h);
+    expect(textOf('ui-btn').data).toBe('Stop haunt');
+    rot.undo(h);
+    expect(textOf('a').data).toBe('alpha beta');
+    expect(textOf('b').data).toBe('gamma delta');
+    expect(textOf('c').data).toBe('epsilon zeta');
+    expect(textOf('ui-h').data).toBe('Presets');
+    expect(textOf('ui-btn').data).toBe('Stop haunt');
+    expect(textOf('ui-out').data).toBe('600×');
+  });
+
+  it('skips ignored text in observer passes: added panels, added children and rewritten text', async () => {
+    const h = rot.apply(env(), GLYPH, 1);
+    document.body.insertAdjacentHTML('beforeend', PANEL_HTML);
+    const added = document.createElement('li');
+    added.id = 'ui-err';
+    added.textContent = 'rules[0]: bad';
+    await tick(250);
+    document.getElementById('ui').appendChild(added);
+    textOf('ui-out').data = '3600×';
+    addP('n', 'fresh text');
+    await tick(250);
+    expect(textOf('ui-h').data).toBe('Presets');
+    expect(textOf('ui-btn').data).toBe('Stop haunt');
+    expect(textOf('ui-out').data).toBe('3600×');
+    expect(textOf('ui-err').data).toBe('rules[0]: bad');
+    expect(textOf('n').data).toBe(rotted('fresh text'));
+    rot.undo(h);
+    expect(textOf('n').data).toBe('fresh text');
+    expect(textOf('a').data).toBe('alpha beta');
+    expect(textOf('ui-out').data).toBe('3600×');
+    expect(textOf('ui-err').data).toBe('rules[0]: bad');
+  });
+});
+
 describe('observer fallbacks (4.20)', () => {
   it('works without MutationObserver', () => {
     const w = { document };
