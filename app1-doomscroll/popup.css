@@ -125,3 +125,61 @@ h1 {
 .control input:disabled {
   cursor: not-allowed;
 }
+
+/* ---- Haunted theme (visual only; no animation) ---- */
+:root {
+  color-scheme: dark;
+  --fg: #ece4d2;
+  --bg: #121016;
+  --muted: #9d958a;
+  --border: #3a3340;
+  --surface: #1d1922;
+  --surface-hover: #2a2430;
+  --focus: #f0b45a;
+  --candle: #f0b45a;
+  --ok: #9fd8a8;
+  --alive: #9fd8a8;
+  --fogged: #b8c4d0;
+  --rotting: #e9b866;
+  --dead: #ff8f86;
+  --warn: #e9b866;
+  --error: #ff8f86;
+}
+body {
+  background:
+    radial-gradient(120% 60% at 50% -10%, rgba(240, 180, 90, 0.14), transparent 60%),
+    var(--bg);
+}
+h1 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 19px;
+  letter-spacing: 0.02em;
+  color: var(--candle);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+h1::before {
+  content: "";
+  width: 18px;
+  height: 20px;
+  flex: none;
+  background: var(--fg);
+  border-radius: 9px 9px 2px 2px;
+  -webkit-mask: radial-gradient(circle 2px at 6px 8px, #0000 98%, #000) , radial-gradient(circle 2px at 12px 8px, #0000 98%, #000);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+  box-shadow: 0 0 10px rgba(236, 228, 210, 0.35);
+}
+.control input { accent-color: var(--candle); }
+.status {
+  background: var(--surface, #1d1922);
+  border-color: #3a3340;
+  border-radius: 8px;
+}
+.status[data-state="active"], .status[data-state="demo"] { border-left-color: var(--candle); }
+.controls { gap: 2px; }
+.control { padding: 6px 8px; border-radius: 6px; }
+.control:hover { background: #1d1922; }

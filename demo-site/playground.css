@@ -133,3 +133,33 @@ textarea {
   }
   .feed { padding-bottom: 50vh; }
 }
+
+/* ---- Haunted theme (visual only) ---- */
+.site-header h1 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 2.1rem;
+  letter-spacing: 0.01em;
+}
+.site-header h1::after { content: " 👻"; }
+.panel {
+  --ink: #ece4d2;
+  --muted: #a39b90;
+  --line: #3a3340;
+  --accent: #f0b45a;
+  background:
+    radial-gradient(140% 40% at 50% 0%, rgba(240, 180, 90, 0.16), transparent 70%),
+    #141117;
+  border-left-color: #2b2530;
+  color-scheme: dark;
+}
+.panel .group h2 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-variant: small-caps;
+  letter-spacing: 0.08em;
+  color: #f0b45a;
+}
+.panel button { background: rgba(240, 180, 90, 0.12); color: #f6d9a8; border-color: #f0b45a; }
+.panel button:hover { background: rgba(240, 180, 90, 0.24); }
+.panel #stop { background: transparent; color: #ff8f86; border-color: #ff8f86; }
+.panel textarea { background: #0d0b10; color: #ece4d2; border-color: #3a3340; }
+.panel input[type="range"] { accent-color: #f0b45a; }
