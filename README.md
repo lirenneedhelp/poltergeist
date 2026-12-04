@@ -2,7 +2,7 @@
 
 **Try it now:** open the live [Playground](https://lirenneedhelp.github.io/poltergeist/) and haunt a sample feed in your browser, with nothing to install.
 
-**Watch:** [demo video (2:39)](https://youtu.be/QmGaw8Z54b8)
+**Watch:** [demo video (2:39)](https://youtu.be/3vUEffl_lQw)
 
 Poltergeist Kit is a skeleton for Chrome extensions that "haunt" websites to help break bad browsing habits. Nothing is blocked instantly: effects grow with the time you spend, and every effect can be undone, so a haunt never leaves a page permanently broken.
 
