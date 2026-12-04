@@ -2,9 +2,20 @@
 
 **Try it now:** open the live [Playground](https://lirenneedhelp.github.io/poltergeist/) and haunt a sample feed in your browser, with nothing to install.
 
+**Watch:** [demo video (2:39)](https://youtu.be/QmGaw8Z54b8)
+
 Poltergeist Kit is a skeleton for Chrome extensions that "haunt" websites to help break bad browsing habits. Nothing is blocked instantly: effects grow with the time you spend, and every effect can be undone, so a haunt never leaves a page permanently broken.
 
 The shared code lives in `skeleton/`. Each app (`app1-doomscroll/`, `app2-tab-graveyard/`) is a `manifest.json`, a `rules.json` and its site matchers on top of that skeleton.
+
+## Try the two apps
+
+1. Open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and pick `app1-doomscroll/`. Repeat for `app2-tab-graveyard/`.
+2. Tick **Demo mode** in each popup. Real timings are minutes to days; demo mode makes them seconds.
+   - **Doomscroll:** on YouTube, X or Instagram, tick Demo mode and reload. The ghost arrives in about 25 s; solve the Candle Path or close the tab.
+   - **Tab Graveyard:** leave a few tabs for about 25 s. They die, the badge counts them, and **Bury all** groups them.
+
+Built spec-first with Kiro. See `.kiro/` (specs, steering, hooks) and `KIRO_FILES.md`.
 
 ## Effects
 
@@ -18,6 +29,8 @@ The shared code lives in `skeleton/`. Each app (`app1-doomscroll/`, `app2-tab-gr
 Mark your own UI with `data-poltergeist-ignore`. `rot` leaves all text inside an element with that attribute untouched, including text added or changed later. The Playground's control panel uses it so its buttons, notes and speed value stay readable.
 
 ## Build your own haunt in 10 minutes
+
+Run `npm install` once (Node 20+), then:
 
 1. Create a new app with the scaffolder. Put `--` before `--hosts` so that npm passes the flag to the scaffolder instead of reading it itself.
 
